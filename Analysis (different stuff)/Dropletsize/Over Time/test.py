@@ -1,0 +1,43 @@
+import numpy as np
+import matplotlib.pyplot as plt
+import csv
+from pathlib import Path
+
+
+def get_D(path):
+    D_l = []
+    with open(path, 'r') as csvfile:
+        reader = list(csv.reader(csvfile))
+
+        for line in reader[1:]:        
+            D_l.append(2*np.sqrt(float(line[1]))/np.pi)
+
+    return D_l
+
+def Results(D_l):
+    D_l = np.array(D_l)
+    D_mean = np.mean(D_l)
+    D_std = np.std(D_l)
+
+    w = np.ones_like(D_l) * 100 / len(D_l)
+
+    fig, ax = plt.subplots()
+    ax.hist(D_l, bins=70, weights=w, range=(0,50))
+    # ax.set_xlim(0, 50)
+    ax.set_title(f"20% AP: Droplet diameter distribution")
+    ax.set_xlabel('Diameter ($\mu$m)')
+    ax.set_ylabel('Percentage (%)')
+    inset_ax = ax.inset_axes([0.6, 0.7, 0.3, 0.2])
+    inset_ax.text(0.5, 0.5, f"$D_{{mean}} = {D_mean:.1f} \ \u00B1 \ {D_std:.1f}$",
+                ha='center', va='center', transform=inset_ax.transAxes)
+    inset_ax.axis('off') 
+    plt.show()
+    print(f"20% 20 min: D_mean = {D_mean:.4f} \u00B1 {D_std:.4f} um")
+    return
+
+
+file_path = Path(r"C:\Users\martt\Documents\Natuurkunde\Year 4\Scriptie\Data\24 4 26 confocal\20% AP over time")
+version_1 = "20% AP 2 h 3 min.csv"
+
+D_1 = get_D(file_path/version_1)
+Results(D_1)
